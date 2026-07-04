@@ -2,7 +2,7 @@
 
 ## About the Project
 
-**AI-Powered Red Light, Green Light** is a real-time computer vision game inspired by the classic challenge from *Squid Game*. The system uses **YOLO**, **OpenCV**, and **MediaPipe** to detect players, track body movements, and automatically enforce the game rules without requiring wearable sensors or manual intervention.
+**AI Powered Red Light, Green Light** is a real time computer vision game inspired by the classic challenge from *Squid Game*. The system uses **YOLO**, **OpenCV**, and **MediaPipe** to detect players, track body movements, and automatically enforce the game rules without requiring wearable sensors or manual intervention.
 
 During the **Green Light** phase, players are free to move. When the game switches to **Red Light**, the system continuously analyzes player poses and movements. Any player detected moving beyond the configured threshold is immediately **eliminated**. The game continues until a winner is determined or ends in a draw if no eligible players remain.
 
