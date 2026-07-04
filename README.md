@@ -2,6 +2,11 @@
 
 AI-powered Red Light Green Light game using YOLO, OpenCV, and MediaPipe.
 
+
+## Development Statement
+
+This is a self-developed project and is not a fork or direct copy of another repository. Any third-party libraries or open-source components used are properly credited in accordance with their respective licenses.
+
  
 <img width="1046" height="590" alt="Screenshot 2026-06-24 at 1 12 28 AM" src="https://github.com/user-attachments/assets/b5d94844-ca86-4d27-a22e-5ea901676737" 
 
