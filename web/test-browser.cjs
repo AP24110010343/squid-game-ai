@@ -35,7 +35,10 @@ try{
  if(!await p.evaluate(()=>document.querySelector('#cam').srcObject===null))throw Error("Stream still attached");
  for(const width of [390,768,1440]){
  await p.setViewportSize({width,height:840});
- if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Overflow '+width);
+ await p.evaluate(()=>document.fonts.ready);
+await p.waitForFunction(()=>document.querySelector('#measure').getBoundingClientRect().width<=document.querySelector('h1').clientWidth);
+console.log('Tested viewport',width,await p.locator('h1').evaluate(el=>getComputedStyle(el).fontSize));
+if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Overflow '+width);
  }
  console.log("Multiplayer and responsive layout passed");
 } catch(e){console.log('RESULT',await p.locator('#hint').innerText(),await p.locator('#count').innerText());throw e}

@@ -227,3 +227,17 @@ window.addEventListener('keyup',e=>{if(e.code==='Space')held=false});
 window.addEventListener('blur',()=>held=pressed=false);
 window.addEventListener('pagehide',exit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase!=='home')exit()});
+
+// Keep natural letter proportions at any viewport width, including when fonts load late.
+const title=document.querySelector('h1');
+function sizeTitle(){
+ if(!title.clientWidth)return;
+ const line=$('measure');
+ const width=line.getBoundingClientRect().width;
+ if(!width)return;
+ const size=parseFloat(getComputedStyle(title).fontSize);
+ title.style.fontSize=Math.min(142,Math.floor(size*title.clientWidth/width*.98))+'px';
+}
+new ResizeObserver(sizeTitle).observe(title.parentElement);
+document.fonts.ready.then(sizeTitle);
+sizeTitle();
