@@ -33,9 +33,17 @@ await p.evaluate(async()=>{
  for(const end of ['victory','defeat']){
    phase='lobby';players=[newPlayer(1,performance.now())];start();
    tick(startAt);cancelAnimationFrame(frame);
-   if(end==='victory'){players[0].d=99.99;players[0].motion=startAt+120}
-   else players[0].out=true;
-   tick(startAt+50);
+   if(end==='victory'){players[0].seen=startAt;players[0].d=99.99;players[0].motion=startAt+120}
+   else {
+   going=false;flippedAt=startAt-800;
+   const pose=x=>describe({id:1,keypoints:Array.from({length:17},(_,i)=>({x:80+i%2*20+x,y:8*i,score:.99}))});
+   players[0].seen=startAt;
+   update(players[0],pose(0),startAt);update(players[0],pose(30),startAt+10);update(players[0],pose(30),startAt+20);
+   if(!players[0].hit)throw Error('Laser not triggered');
+   tick(startAt+180);cancelAnimationFrame(frame);
+   if(phase!=='play'||!ctx.getImageData(0,0,90,90).data.some(x=>x))throw Error('No laser frame');
+ }
+   tick(startAt+(end==='defeat'?800:50));
    if(phase!=='ended'||!$('scene').classList.contains(end))throw Error('End screen '+end);
    exit();
  }

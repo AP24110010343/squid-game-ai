@@ -138,6 +138,44 @@ function shifted(a,b){
  moves.sort((x,y)=>y-x);
  return moves.length>=4&&(moves[1]>.115||moves[0]>.25);
 }
+function fire(p,now){
+ const {cx,cy,k}=p.pose;
+ const x=canvas.width-cx,y=cy*.6+(k[5].y+k[6].y)*.2;
+ p.hit={x,y,t:now,sx:x>canvas.width/2?0:canvas.width};
+}
+function laser(hit,now){
+ const {x,y,sx,t}=hit,age=now-t,s=Math.max(.65,canvas.width/900);
+ if(age<0||age>=720)return;
+ ctx.save();ctx.translate(x,y);ctx.lineCap='round';
+ if(!reduceMotion.matches){
+ const travel=Math.min(1,age/85);
+ ctx.globalAlpha=Math.min(1,Math.max(0,(360-age)/150));
+ ctx.shadowColor='#ff0054';ctx.shadowBlur=18*s;
+ for(const [weight,c] of [[18,'#ff00445c'],[7,'#ff004f'],[2.4,'#fff7e6']]){
+ ctx.strokeStyle=c;ctx.lineWidth=weight*s;
+ ctx.beginPath();ctx.moveTo(sx-x,-y);ctx.lineTo((sx-x)*(1-travel),-y*(1-travel));ctx.stroke();
+ }
+ ctx.shadowBlur=0;
+ if(age>=85){
+ const f=(age-85)/635;
+ ctx.globalAlpha=(1-f)**1.5;
+ const r=(32+75*f)*s;
+ const glow=ctx.createRadialGradient(0,0,0,0,0,r);
+ glow.addColorStop(0,'#fff');glow.addColorStop(.25,'#ff1046');glow.addColorStop(1,'#ff004400');
+ ctx.fillStyle=glow;ctx.fillRect(-r,-r,2*r,2*r);
+ for(let i=0;i<36;i++){
+ const a=i*2.4,l=(i*47%115+42)*s*(1-(1-f)**3);
+ ctx.strokeStyle=['#ff3374','#fffad3','#ff9062'][i%3];ctx.lineWidth=(i%3+1)*s;
+ ctx.beginPath();ctx.moveTo(Math.cos(a)*l,Math.sin(a)*l+f*f*80*s);
+ ctx.lineTo(Math.cos(a)*(l+13*s),Math.sin(a)*(l+13*s)+f*f*80*s);ctx.stroke();
+ }
+ }
+ }
+ ctx.globalAlpha=Math.min(1,(720-age)/180);ctx.strokeStyle='#ff3864';ctx.lineWidth=3*s;
+ ctx.beginPath();ctx.arc(0,0,25*s,0,Math.PI*2);ctx.stroke();
+ for(const d of [-1,1]){ctx.beginPath();ctx.moveTo(-10*s,d*10*s);ctx.lineTo(10*s,-10*d*s);ctx.stroke()}
+ ctx.restore();
+}
 function update(p,pose,now){
  if(now-p.seen>420){p.anchor=p.red=null;p.strikes=0;p.motion=0}
  p.id=pose.id;p.seen=now;p.pose=pose;
@@ -151,7 +189,7 @@ function update(p,pose,now){
  else{
  p.strikes=shifted(p.red,pose)?p.strikes+1:0;
  if(p.strikes>=2){
-   p.out=true;
+   p.out=true;fire(p,now);
    
    $('hint').textContent='Player '+fmt(p.n)+' eliminated';
  }
@@ -204,6 +242,7 @@ function draw(now){
  }
  for(const point of k.slice(5))if(point.score>.32){ctx.beginPath();ctx.arc(w-point.x,point.y,3.5*s,0,Math.PI*2);ctx.fill()}
  }
+ for(const p of players)if(p.hit)laser(p.hit,now);
 }
 function render(now=performance.now()){
  const lobby=phase==='lobby';
@@ -237,7 +276,7 @@ function start(){
 function finish(title,detail){
  closeSession();phase='ended';
  const won=title==='FINISH';
- $('scene').className='scene result '+(won?'victory':'defeat');
+ $('scene').className='scene result '+(won?'victory':title==='OUT'?'defeat':'timeout');
  show(won?'VICTORY':title==='OUT'?'ELIMINATED':title,won?'#5de7be':'#ff6690');$('outcome').textContent=detail;$('outcome').hidden=false;
  $('live').textContent='ROUND OVER';$('hint').textContent=round.goal+' m race · '+playerLabel(players.length);controls();render();
 }
@@ -250,6 +289,14 @@ function tick(now){
  else phase='play';
  }
  if(phase==='play'){
+ if(players.some(p=>p.hit)){
+   for(const p of players)if(p.hit&&now-p.hit.t>=720)p.hit=null;
+   draw(now);
+   if(players.every(p=>p.out)&&players.some(p=>p.hit)){
+     render(now);frame=requestAnimationFrame(tick);return;
+   }
+ }
+ if(players.every(p=>p.out))return finish('OUT',players.length===1?Math.floor(players[0].d)+' m of '+round.goal+' m':'All players out');
  const remaining=Math.max(0,round.seconds-(now-startAt)/1000);
  clock(remaining);
  if(!remaining)return finish('TIME UP','No one reached '+round.goal+' m');
@@ -264,7 +311,6 @@ function tick(now){
  if(going&&moving)p.d=Math.min(round.goal,p.d+Math.max(0,Math.min(100,now-last))*.009);
  if(p.d>=round.goal)return finish('FINISH','Player '+fmt(p.n)+' wins · '+(round.seconds-remaining).toFixed(1)+' s');
  }
- if(players.every(p=>p.out))return finish('OUT',players.length===1?Math.floor(players[0].d)+' m of '+round.goal+' m':'All players out');
  }
  last=now;if(phase!=='lobby'&&now-lastDraw>90){render(now);lastDraw=now}
  frame=requestAnimationFrame(tick);
