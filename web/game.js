@@ -4,9 +4,9 @@ const cam=$('cam'),canvas=$('overlay'),ctx=canvas.getContext('2d');
 const colors=['#64ffbc','#ffd265','#60d9ff','#ff94eb','#e4ff5c','#c2a8ff'];
 const bones=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
 const fmt=n=>String(n).padStart(3,'0');
-let epoch=0,phase='home',solo=false,stream,detector,modelPromise,modelBusy=false;
-let players=[],going=false,held=false,pressed=false,startAt,last,flipAt,flippedAt,frame;
-let lastInfer=0,rate=0,lastDraw=0,nextNumber=1;
+let epoch=0,phase='home',stream,detector,modelPromise,modelBusy=false;
+let players=[],going=false,startAt,last,flipAt,flippedAt,frame;
+let lastInfer=0,lastDraw=0,nextNumber=1;
 function script(src,ready){
  if(ready())return Promise.resolve();
  return new Promise((resolve,reject)=>{
@@ -32,7 +32,7 @@ function stopCamera(){
  stream=null;cam.srcObject=null;cam.hidden=true;ctx.clearRect(0,0,canvas.width,canvas.height);
 }
 function closeSession(){
- epoch++;cancelAnimationFrame(frame);stopCamera();held=pressed=false;
+ epoch++;cancelAnimationFrame(frame);stopCamera();
 }
 function exit(){
  closeSession();phase='home';$('arena').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
@@ -40,30 +40,25 @@ function exit(){
 function controls(){
  const lobby=phase==='lobby',ended=phase==='ended',failed=phase==='error';
  $('begin').hidden=!(lobby||ended||failed);
- $('begin').textContent=ended?'Play again':failed?'Retry camera':'Start round';
+ $('begin').textContent=ended?'Play again':failed?'Retry':'Start round';
  $('begin').disabled=lobby&&!players.length;
- $('pad').hidden=!solo||!['count','play'].includes(phase);
- $('fallback').hidden=solo||!['lobby','loading','error'].includes(phase);
  $('reset').hidden=!['count','play'].includes(phase);
 }
 function fail(text){
- closeSession();phase='error';show('PAUSED');$('hint').textContent=text;$('live').textContent='Offline';$('fps').textContent='';players=[];render();controls();
+ closeSession();phase='error';show('PAUSED');$('hint').textContent=text;$('live').textContent='Offline';players=[];render();controls();
 }
-async function openArena(practice){
- closeSession();const id=epoch;solo=practice;players=[];nextNumber=1;rate=lastInfer=lastDraw=0;
+async function openArena(){
+ closeSession();const id=epoch;players=[];nextNumber=1;lastInfer=lastDraw=0;
  $('home').hidden=true;$('arena').hidden=false;$('outcome').hidden=true;$('clock').textContent='00:30';
- $('mode').textContent=solo?'SOLO PRACTICE':'MULTIPLAYER ARENA';$('fps').textContent='';
- $('privacy').textContent=solo?'Keyboard or touch · No camera required.':'MoveNet MultiPose Lightning · Camera frames are processed on this device. No audio or video is recorded. Leave the arena to stop the camera.';
+ $('mode').textContent='RED LIGHT / GREEN LIGHT';
+ $('privacy').textContent='Your camera feed stays on this device. Nothing is recorded.';
  window.scrollTo(0,0);phase='loading';controls();render();
- if(solo){
- players=[newPlayer(0,performance.now())];phase='lobby';$('live').textContent='PRACTICE';
- show('READY');$('hint').textContent='Hold Space or the move button on green. Release on red.';render();controls();return;
- }
- show('LOADING');$('live').textContent='MOVENET';$('hint').textContent='Loading the pose model. Camera permission comes next.';
+
+ show('LOADING');$('live').textContent='CONNECTING';$('hint').textContent='Preparing camera…';
  try{
  if(!modelPromise)modelPromise=loadModel().catch(e=>{modelPromise=null;throw e});
  detector=await modelPromise;
- }catch(e){if(id===epoch)fail('MoveNet could not load. Check your connection and retry, or practice without a camera.');return}
+ }catch(e){if(id===epoch)fail('Couldn’t load tracking. Check your connection and retry.');return}
  if(id!==epoch)return;
  show('CAMERA');$('hint').textContent='Allow camera access. Step back until your shoulders and hips are visible.';
  try{
@@ -73,7 +68,7 @@ async function openArena(practice){
  if(id!==epoch)return;
  canvas.width=cam.videoWidth;canvas.height=cam.videoHeight;
  stream.getVideoTracks()[0].onended=()=>{if(id===epoch)fail('Camera disconnected. Reconnect and retry.')};
- }catch(e){if(id===epoch)fail('No camera feed. Allow webcam access or select Practice instead.');return}
+ }catch(e){if(id===epoch)fail('Allow camera access in your browser, then retry.');return}
  phase='lobby';show('');$('live').textContent='● LIVE';$('hint').textContent='Scanning for players…';controls();frame=requestAnimationFrame(tick);
 }
 function newPlayer(id,now){
@@ -128,7 +123,7 @@ function accept(poses,now){
  if(p){used.add(p);update(p,box,now)}
  }
  if(phase==='lobby'){
- $('hint').textContent=players.length?'Check each player has one number. Start when everyone is visible.':'Step back so both shoulders and hips are visible. Stand apart in good light.';
+ $('hint').textContent=players.length?'Start when everyone has a number.':'Step back until your shoulders and hips are in frame.';
  controls();$('begin').disabled=!used.size;
  }
  draw(now);
@@ -139,10 +134,9 @@ async function infer(id){
  const t=performance.now(),poses=await detector.estimatePoses(cam,{},t);
  if(id!==epoch)return;
  const now=performance.now();
- if(lastInfer){const fps=1000/Math.max(1,now-lastInfer);rate=rate?.83*rate+.17*fps:fps;$('fps').textContent=Math.round(rate)+' POSES/S'}
  lastInfer=now;
  if(phase!=='play'||t>=flippedAt)accept(poses,now);
- }catch(e){if(id===epoch)fail('Pose detection stopped. Retry or choose solo practice.')}
+ }catch(e){if(id===epoch)fail('Tracking stopped. Reconnect your camera.')}
  finally{modelBusy=false}
 }
 function draw(now){
@@ -164,30 +158,30 @@ function draw(now){
  }
 }
 function render(now=performance.now()){
- $('count').textContent=players.length+' / '+(solo?1:6);
+ $('count').textContent=players.length+' / '+6;
  $('roster').innerHTML=players.map(p=>{
  const color=p.out?'#ff4276':colors[(p.n-1)%6];
- const label=p.out?'OUT':!solo&&now-p.seen>420&&phase!=='ended'?'LOST':Math.floor(p.d)+' m';
+ const label=p.out?'OUT':now-p.seen>420&&phase!=='ended'?'LOST':Math.floor(p.d)+' m';
  return '<div class="player"><div class="line"><b style="color:'+color+'">P '+fmt(p.n)+'</b><span>'+label+'</span></div><div class="track"><div style="background:'+color+';width:'+p.d+'%"></div></div></div>';
  }).join('')||'Waiting for players';
 }
 function start(){
- if(['ended','error'].includes(phase))return openArena(solo);
+ if(['ended','error'].includes(phase))return openArena();
  if(phase!=='lobby')return;
  const now=performance.now();
- if(!solo)players=players.filter(p=>now-p.seen<420);
+ players=players.filter(p=>now-p.seen<420);
  if(!players.length){controls();return}
  phase='count';startAt=now+3000;last=now;flipAt=startAt;going=false;
- $('hint').textContent=solo?'Hold Space or the button when you see GO.':'March or wave on green. Freeze on red. Stay visible.';
- controls();if(solo)frame=requestAnimationFrame(tick);
+ $('hint').textContent='March or wave on green. Freeze on red. Stay visible.';
+ controls();
 }
 function finish(title,detail){
  closeSession();phase='ended';show(title,title==='FINISH'?'#5de7be':'#ff6690');$('outcome').textContent=detail;$('outcome').hidden=false;
- $('live').textContent='ROUND OVER';$('fps').textContent='';$('hint').textContent='Play again to restart or leave to return to the lobby.';controls();render();
+ $('live').textContent='ROUND OVER';$('hint').textContent='Round complete.';controls();render();
 }
 function tick(now){
  if(!['count','play','lobby'].includes(phase))return;
- if(!solo&&!modelBusy&&cam.readyState>=2&&now-lastInfer>=30)infer(epoch);
+ if(!modelBusy&&cam.readyState>=2&&now-lastInfer>=30)infer(epoch);
  if(phase==='count'){
  if(now<startAt)show(String(Math.ceil((startAt-now)/1000)));
  else phase='play';
@@ -198,13 +192,12 @@ function tick(now){
  if(!remaining)return finish('TIME UP','No one reached 100 m');
  if(now>=flipAt){
  going=!going;flippedAt=now;flipAt=now+(going?2500+Math.random()*1300:1350+Math.random()*1000);
- show(going?'GO':'FREEZE',going?'#5de7be':'#ff4276',!solo);
+ show(going?'GO':'FREEZE',going?'#5de7be':'#ff4276',true);
  for(const p of players){p.red=p.anchor=null;p.strikes=p.motion=0}
  }
  for(const p of players){
  if(p.out)continue;
- const moving=solo?held||pressed:now<p.motion&&now-p.seen<420;
- if(solo&&!going&&now-flippedAt>550&&moving)p.out=true;
+ const moving=now<p.motion&&now-p.seen<420;
  if(going&&moving)p.d=Math.min(100,p.d+Math.max(0,Math.min(100,now-last))*.009);
  if(p.d>=100)return finish('FINISH','Player '+fmt(p.n)+' wins · '+(30-remaining).toFixed(1)+' s');
  }
@@ -214,17 +207,12 @@ function tick(now){
  frame=requestAnimationFrame(tick);
 }
 $('rules').onclick=()=>$('guide').showModal();
-$('enter').onclick=()=>openArena(false);$('solo').onclick=$('fallback').onclick=()=>openArena(true);
-$('exit').onclick=exit;$('reset').onclick=()=>openArena(solo);$('begin').onclick=start;
-$('pad').onpointerdown=e=>{e.preventDefault();$('pad').setPointerCapture(e.pointerId);pressed=true};
-for(const evt of ['pointerup','pointercancel','lostpointercapture'])$('pad').addEventListener(evt,()=>pressed=false);
+$('enter').onclick=()=>openArena();
+$('exit').onclick=exit;$('reset').onclick=()=>openArena();$('begin').onclick=start;
 window.addEventListener('keydown',e=>{
  if($('guide').open)return;
  if(e.code==='Escape'&&phase!=='home')exit();
- if(e.code==='Space'&&solo&&['count','play'].includes(phase)){e.preventDefault();held=true}
 });
-window.addEventListener('keyup',e=>{if(e.code==='Space')held=false});
-window.addEventListener('blur',()=>held=pressed=false);
 window.addEventListener('pagehide',exit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase!=='home')exit()});
 

@@ -7,14 +7,9 @@ p.on('pageerror',e=>console.log(e.message));
 p.on('requestfailed',r=>console.log(r.url().split('?')[0],r.failure()));
 p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
 await p.goto('http://localhost:8000');
-await p.click('#solo');
-await p.click('#begin');
-await p.waitForFunction(()=>document.querySelector('#signal').textContent==='GO');
-await p.keyboard.down('Space');
-await p.waitForFunction(()=>document.querySelector('.player span').textContent!=='0 m');
-await p.keyboard.up('Space');
-await p.click('#exit');
-console.log("Solo passed");
+if(await p.locator('#home button').count()!==1)throw Error('Unexpected lobby controls');
+await p.click('#rules');
+await p.click('#guide button');
 await p.evaluate(async()=>{
  const pic = new Image();
  pic.src='/people.jpg';
