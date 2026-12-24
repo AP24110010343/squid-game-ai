@@ -63,6 +63,7 @@ function clock(seconds){
 function setTime(seconds){
  if(!roundOptions[seconds]||!['home','loading','lobby','error','ended'].includes(phase))return;
  round=roundOptions[seconds];
+ $('durations').style.setProperty('--selected',seconds/30-1);
  for(const b of $('durations').children)b.setAttribute('aria-pressed',String(Number(b.dataset.time)===seconds));
  $('distance').textContent=round.goal+' m';
  clock(seconds);
@@ -345,8 +346,14 @@ document.fonts.ready.then(sizeTitle);
 sizeTitle();
 
 
-// A single, replayable entrance for the three marks and wordmark.
+// Each clipped strip ends on the same symbol it starts on.
 const brand=$('brand'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const reels=[...brand.querySelectorAll('.reel i')];
+const symbols=reels.map(strip=>strip.firstElementChild);
+const turns=[6,9,12];
+reels.forEach((strip,i)=>{
+ for(let j=1;j<=turns[i];j++)strip.append(symbols[(i+j)%3].cloneNode(true));
+});
 let logoAnimations=[];
 function stopLogo(){
  logoAnimations.forEach(animation=>animation.cancel());
@@ -356,20 +363,16 @@ function stopLogo(){
 function playLogo(){
  if(reduceMotion.matches||!brand.animate||logoAnimations.some(a=>a.playState==='running'))return;
  stopLogo();
- const marks=brand.querySelectorAll('svg > *');
- marks.forEach((mark,i)=>{
-   const length=mark.getTotalLength();
-   const origin=['translateX(-12px) rotate(-90deg)','translateY(-9px) rotate(-120deg)','translateX(11px) rotate(90deg)'][i];
-   logoAnimations.push(mark.animate([
-     {opacity:0,transform:origin+' scale(.55)',strokeDasharray:String(length),strokeDashoffset:length},
-     {opacity:1,transform:'scale(1.12)',strokeDasharray:String(length),strokeDashoffset:0,offset:.74},
-     {opacity:1,transform:'scale(1)',strokeDasharray:String(length),strokeDashoffset:0}
-   ],{duration:380,delay:i*65,easing:'cubic-bezier(.16,.72,.24,1)',fill:'backwards'}));
+ reels.forEach((strip,i)=>{
+   const end=-turns[i]*100;
+   const y=n=>'translate3d(0,'+n+'%,0)';
+   logoAnimations.push(strip.animate([
+     {transform:y(0),offset:0,easing:'cubic-bezier(.25,.08,.25,1)'},
+     {transform:y(end-9),offset:.86,easing:'ease-out'},
+     {transform:y(end+3),offset:.94},
+     {transform:y(end),offset:1}
+   ],{duration:720+i*205,delay:i*45,fill:'backwards'}));
  });
- logoAnimations.push(brand.querySelector('span').animate([
-   {clipPath:'inset(0 100% 0 0)',transform:'translateX(-8px)'},
-   {clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}
- ],{duration:350,delay:190,fill:'backwards',easing:'cubic-bezier(.2,.85,.25,1)'}));
  void brand.offsetWidth;
  brand.classList.add('sweep');
 }

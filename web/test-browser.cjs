@@ -15,6 +15,7 @@ await p.evaluate(async()=>{
  for(const seconds of [30,60,90,120]){
    phase='home';document.querySelector('[data-time="'+seconds+'"]').click();
    const goal=seconds*100/30;
+   if($('durations').style.getPropertyValue('--selected')!==String(seconds/30-1))throw Error('Timer highlight');
    if(round.seconds!==seconds||round.goal!==goal||$('distance').textContent!==goal+' m')throw Error('Preset mismatch');
    const t=performance.now();players=[newPlayer(1,t)];
    phase='lobby';start();
@@ -57,7 +58,10 @@ await p.emulateMedia({reducedMotion:'no-preference'});
 await p.evaluate(()=>{
  const logo=document.getElementById('brand');
  logo.click();
- if(logo.getAnimations({subtree:true}).length<4)throw Error('Logo motion missing');
+ const strips=[...logo.querySelectorAll('.reel i')];
+ const stops=strips.map(s=>s.getAnimations()[0].effect.getComputedTiming().endTime);
+ if(stops.length!==3||!(stops[0]<stops[1]&&stops[1]<stops[2]))throw Error('Reel timing');
+ if(strips.some(s=>!s.firstElementChild.isEqualNode(s.lastElementChild)))throw Error('Reel alignment');
 });
 console.log('Logo replay and reduced motion passed');
 await p.click('#rules');
