@@ -1,10 +1,10 @@
 # Squid Game AI
 
-**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/cd63cb9129eb79e52c38ace64f7686fe3283e90a/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
+**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/b0d9e87c8615843076eb041046c041e3b7a6d7de/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
 
 ## Browser edition
 
-Select **Open the page** if the preview host shows a notice. Choose **Enter arena** for webcam play or **Practice solo** to play with Space or touch. The first camera session downloads TensorFlow.js and MoveNet MultiPose Lightning. Allow camera access for this visit and stand apart so each player has a numbered outline.
+Select **Enter arena** and allow camera access. Stand apart until each player has a number, then select **Start round**. A webcam is required.
 
 Race to 100 m in 30 seconds. March or swing your arms on green and freeze on red. The [web game](web/) compares each player's body landmarks across frames. A short grace period and two successive movement readings help filter small tracking errors. Missing players stop scoring, and the clock keeps running.
 
