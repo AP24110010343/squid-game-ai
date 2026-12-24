@@ -15,13 +15,23 @@ function script(src,ready){
  document.head.append(s);
  });
 }
+async function library(path,ready){
+ try {await script('https://cdn.jsdelivr.net/npm/'+path,ready)}
+ catch {await script('https://unpkg.com/'+path,ready)}
+}
 async function loadModel(){
- await script('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',()=>window.tf);
- await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js',()=>window.poseDetection);
+ await library('@tensorflow/tfjs@4.22.0/dist/tf.min.js',()=>window.tf);
+ await library('@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js',()=>window.poseDetection);
  await tf.ready();
  const options={modelType:poseDetection.movenet.modelType.MULTIPOSE_LIGHTNING,multiPoseMaxDimension:256,
  enableTracking:true,enableSmoothing:true,minPoseScore:.25,trackerType:poseDetection.TrackerType.BoundingBox};
- return poseDetection.createDetector(poseDetection.SupportedModels.MoveNet,options);
+ const create=()=>poseDetection.createDetector(poseDetection.SupportedModels.MoveNet,options);
+ try{return await create()}
+ catch(error){
+   console.warn('MoveNet initialization failed. Retrying…');
+   await new Promise(resolve=>setTimeout(resolve,1200));
+   return create();
+ }
 }
 function show(text,color='#fff',edge=false){
  $('signal').hidden=!text;$('signal').className=edge?'edge':'';

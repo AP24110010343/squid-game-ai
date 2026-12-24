@@ -6,6 +6,7 @@ const p=await b.newPage();
 p.on('pageerror',e=>console.log(e.message));
 p.on('requestfailed',r=>console.log(r.url().split('?')[0],r.failure()));
 p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
+p.on('response',r=>{if(r.status()>=400)console.log('RESULT',r.status(),r.url().split('?')[0])});
 await p.goto('http://localhost:8000');
 if(await p.locator('#home button').count()!==1)throw Error('Unexpected lobby controls');
 await p.click('#rules');
@@ -44,7 +45,8 @@ await p.evaluate(async()=>{
 });
 await p.click('#enter');
 try{
- await p.waitForFunction(()=>document.querySelectorAll('.player').length>=2,null,{timeout:60000});
+ await p.waitForFunction(()=>document.querySelectorAll('.player').length>=2||document.querySelector('#live').textContent==='Offline',null,{timeout:60000});
+ if(await p.locator('.player').count()<2)throw Error('Camera test failed');
  console.log('Players detected',await p.locator('#count').innerText());
  await p.click('#begin');
  await p.waitForFunction(()=>document.querySelector('#signal').textContent==='GO');
