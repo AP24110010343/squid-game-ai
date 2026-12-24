@@ -32,6 +32,10 @@ try{
  await p.setViewportSize({width,height:840});
  await p.evaluate(()=>document.fonts.ready);
 await p.waitForFunction(()=>document.querySelector('#measure').getBoundingClientRect().width<=document.querySelector('h1').clientWidth);
+if(!await p.evaluate(()=>{
+const rect=q=>document.querySelector(q).getBoundingClientRect();
+return rect('header').bottom<rect('h1').top && rect('nav').left>rect('.brand').right && rect('.art').top<rect('header').bottom;
+}))throw Error('Header positioning '+width);
 console.log('Tested viewport',width,await p.locator('h1').evaluate(el=>getComputedStyle(el).fontSize));
 if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Overflow '+width);
  }
