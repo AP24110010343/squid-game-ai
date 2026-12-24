@@ -39,7 +39,7 @@ await p.evaluate(async()=>{
    const pose=x=>describe({id:1,keypoints:Array.from({length:17},(_,i)=>({x:80+i%2*20+x,y:8*i,score:.99}))});
    players[0].seen=startAt;
    update(players[0],pose(0),startAt);update(players[0],pose(30),startAt+10);update(players[0],pose(30),startAt+20);
-   if(!players[0].hit)throw Error('Laser not triggered');
+   if(!players[0].hit||players[0].hit.y!==16||players[0].hit.x!==canvas.width-118)throw Error('Head tracking failed');
    tick(startAt+180);cancelAnimationFrame(frame);
    if(phase!=='play'||!ctx.getImageData(0,0,90,90).data.some(x=>x))throw Error('No laser frame');
  }

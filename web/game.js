@@ -139,8 +139,13 @@ function shifted(a,b){
  return moves.length>=4&&(moves[1]>.115||moves[0]>.25);
 }
 function fire(p,now){
- const {cx,cy,k}=p.pose;
- const x=canvas.width-cx,y=cy*.6+(k[5].y+k[6].y)*.2;
+ const {k,scale}=p.pose;
+ const face=k.slice(0,5).filter(pt=>pt.score>.35);
+ const mean=axis=>face.reduce((sum,pt)=>sum+pt[axis],0)/face.length;
+ const hx=face.length?mean('x'):(k[5].x+k[6].x)/2;
+ const hy=face.length?mean('y'):(k[5].y+k[6].y)/2-.36*scale;
+ const x=Math.max(0,Math.min(canvas.width,canvas.width-hx));
+ const y=Math.max(0,Math.min(canvas.height,hy));
  p.hit={x,y,t:now,sx:x>canvas.width/2?0:canvas.width};
 }
 function laser(hit,now){
