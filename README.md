@@ -1,8 +1,14 @@
 # Squid Game AI
 
-**[Play Freeze Frame in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/029f75021172155a39ba30476c531615e0cbae70/web/index.html)** · [Download the multiplayer desktop edition](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
+**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/cd63cb9129eb79e52c38ace64f7686fe3283e90a/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
 
-The host may show an external content notice. Select **Open the page**, then **Start round**. Hold Space or the touch button on GO and release on FREEZE. The silent, single-player [browser demo](web/) also supports optional webcam motion detection by comparing frames locally. It needs no Python installation.
+## Browser edition
+
+Select **Open the page** if the preview host shows a notice. Choose **Enter arena** for webcam play or **Practice solo** to play with Space or touch. The first camera session downloads TensorFlow.js and MoveNet MultiPose Lightning. Allow camera access for this visit and stand apart so each player has a numbered outline.
+
+Race to 100 m in 30 seconds. March or swing your arms on green and freeze on red. The [web game](web/) compares each player's body landmarks across frames. A short grace period and two successive movement readings help filter small tracking errors. Missing players stop scoring, and the clock keeps running.
+
+The browser edition is silent. It runs pose inference locally for up to six players. Low light, overlapping bodies and slow devices can affect detection or swap IDs. Camera frames are neither uploaded nor recorded by the game. Leave the arena to stop the camera.
 
 ## Desktop edition
 
