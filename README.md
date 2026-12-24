@@ -1,5 +1,11 @@
 # Squid Game AI
 
+**[Play Freeze Frame in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/029f75021172155a39ba30476c531615e0cbae70/web/index.html)** · [Download the multiplayer desktop edition](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
+
+The host may show an external content notice. Select **Open the page**, then **Start round**. Hold Space or the touch button on GO and release on FREEZE. The silent, single-player [browser demo](web/) also supports optional webcam motion detection by comparing frames locally. It needs no Python installation.
+
+## Desktop edition
+
 **Red Light, Green Light with a webcam.** Move on green and freeze on red. OpenCV tracks movement across frames, while YOLOv8 or MediaPipe detects players. The live overlay shows who is still in the round.
 
 ![Gameplay preview](https://github.com/user-attachments/assets/dc582fef-0c9f-4a8e-85a8-c53cd46c993a)
