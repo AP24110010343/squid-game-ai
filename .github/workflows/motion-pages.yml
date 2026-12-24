@@ -1,9 +1,6 @@
 name: Publish Motion Arcade
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['web/**', '.github/workflows/motion-pages.yml']
 permissions:
   contents: read
   pages: write

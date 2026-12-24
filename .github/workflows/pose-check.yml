@@ -1,0 +1,21 @@
+name: Browser pose smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['web/**', '.github/workflows/pose-check.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test browser model
+        run: |
+          set -eu
+          npm install --ignore-scripts --no-save playwright@1.56.1
+          python3 -m http.server 8000 --directory web &
+          node web/test-browser.cjs
