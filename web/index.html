@@ -8,14 +8,22 @@
 <link rel="icon" href="data:,"><link rel="stylesheet" href="arena.css">
 </head>
 <body>
-<header><div class="wrap line"><div class="brand"><svg width="88" height="30" viewBox="0 0 88 30" fill="none" stroke="currentColor" stroke-width="3"><circle cx="13" cy="15" r="11"/><path d="M31 26L44 4L57 26Z"/><rect x="65" y="5" width="20" height="20"/></svg><span>MOTION ARENA</span></div><nav><button class="plain" id="rules">How to play</button><a href="https://github.com/AP24110010343/squid-game-ai" target="_blank" rel="noopener">GitHub ↗</a></nav></div></header>
+<header><div class="wrap line"><button id="brand" class="brand" type="button" aria-label="Motion Arena · Replay logo animation"><svg aria-hidden="true" width="88" height="30" viewBox="0 0 88 30" fill="none" stroke="currentColor" stroke-width="3"><circle cx="13" cy="15" r="11"/><path d="M31 26L44 4L57 26Z"/><rect x="65" y="5" width="20" height="20"/></svg><span>MOTION ARENA</span></button><nav><button class="plain" id="rules">How to play</button><a href="https://github.com/AP24110010343/squid-game-ai" target="_blank" rel="noopener">GitHub ↗</a></nav></div></header>
 <main>
 <section id="home">
 <div class="hero"><div class="wrap"><div class="art"></div>
 <div class="intro">
-<div class="kicker"><span></span> 1–6 PLAYERS &nbsp; / &nbsp; 30 SEC &nbsp; / &nbsp; 100 M</div>
+<div class="kicker"><span></span> 1–6 PLAYERS &nbsp; / &nbsp; WEBCAM</div>
 <h1>RED LIGHT<span>.</span><br><span id="measure"><em>GREEN LIGHT</em>.</span></h1>
 <p>Move on green. Freeze on red.</p>
+<div id="homeTime"><div id="timing">
+<div class="line"><span>Round time</span><strong id="distance">100 m</strong></div>
+<div id="durations" role="group" aria-label="Round time">
+<button data-time="30" aria-pressed="true">0:30</button>
+<button data-time="60" aria-pressed="false">1:00</button>
+<button data-time="90" aria-pressed="false">1:30</button>
+<button data-time="120" aria-pressed="false">2:00</button>
+</div></div></div>
 <div class="actions"><button class="hot" id="enter"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10L22 6V18L15 14Z"/></svg>Enter arena</button></div>
 </div></div></div>
 </section>
@@ -24,12 +32,12 @@
 <div class="board">
 <div class="monitor">
 <div class="line hud"><span id="live">STANDBY</span><time id="clock">00:30</time></div>
-<div class="scene"><video id="cam" muted playsinline hidden></video><canvas id="overlay"></canvas>
+<div id="timeline" aria-hidden="true"></div><div class="scene" id="scene"><video id="cam" muted playsinline hidden></video><canvas id="overlay"></canvas>
 <div id="signal" role="status">READY</div>
 <div id="outcome" hidden></div></div>
-<div id="hint"></div></div>
+<div id="hint" role="status"></div></div>
 <aside><div class="line"><h2 id="listTitle" aria-live="polite">Players</h2><span class="badge" id="count"></span></div>
-<div id="roster"></div>
+<div id="arenaTime"></div><div id="roster"></div>
 <div id="buttons"><button id="begin" class="hot">Waiting for players</button><button id="reset" class="ghost" hidden>Reset round</button></div>
 </aside></div>
 <p class="note" id="privacy"></p>
@@ -40,6 +48,6 @@
 <p>Allow camera access and stand apart. Check the player count, then select Continue. Only those players join the round.</p>
 <p><b>Green</b> &nbsp; March in place or swing your arms.</p>
 <p><b style="color:#ff6991">Red</b> &nbsp; Stop within half a second. Keep moving and you’re out.</p>
-<p>First to 100 m wins. Stay in frame. The clock keeps running if you step away.</p></dialog>
+<p>Choose a round time. Every 30 seconds adds 100 m to the race. Signals get faster near the finish. First across the line wins. Stay in frame. The clock keeps running if you step away.</p></dialog>
 <script src="game.js"></script>
 </body></html>

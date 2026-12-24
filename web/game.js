@@ -45,7 +45,32 @@ function closeSession(){
  epoch++;cancelAnimationFrame(frame);stopCamera();
 }
 function exit(){
- closeSession();phase='home';$('arena').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
+ closeSession();players=[];phase='home';$('homeTime').append($('timing'));$('timing').hidden=false;$('arena').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
+}
+const roundOptions={
+ 30:{seconds:30,goal:100,pace:1},
+ 60:{seconds:60,goal:200,pace:1.10},
+ 90:{seconds:90,goal:300,pace:1.18},
+ 120:{seconds:120,goal:400,pace:1.25}
+};
+let round=roundOptions[30];
+function clock(seconds){
+ const t=Math.ceil(seconds);
+ $('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ $('clock').classList.toggle('urgent',t<=5);
+ $('timeline').style.transform='scaleX('+seconds/round.seconds+')';
+}
+function setTime(seconds){
+ if(!roundOptions[seconds]||!['home','loading','lobby','error','ended'].includes(phase))return;
+ round=roundOptions[seconds];
+ for(const b of $('durations').children)b.setAttribute('aria-pressed',String(Number(b.dataset.time)===seconds));
+ $('distance').textContent=round.goal+' m';
+ clock(seconds);
+}
+for(const b of $('durations').children)b.onclick=()=>setTime(Number(b.dataset.time));
+function signalDuration(green,remaining){
+ const pace=.80+(round.pace-.80)*remaining/round.seconds;
+ return pace*(green?2500+Math.random()*1300:1350+Math.random()*1000);
 }
 const playerLabel=n=>n+(n===1?' player':' players');
 function refreshLobby(now){
@@ -58,6 +83,7 @@ function refreshLobby(now){
  }
 }
 function controls(){
+ $('timing').hidden=['count','play','ended'].includes(phase);
  const lobby=phase==='lobby',ended=phase==='ended',failed=phase==='error';
  $('begin').hidden=!(lobby||ended||failed);
  const text=ended?'Play again':failed?'Retry':players.length?'Continue with '+playerLabel(players.length):'Waiting for players';
@@ -70,18 +96,18 @@ function fail(text){
 }
 async function openArena(){
  closeSession();const id=epoch;players=[];nextNumber=1;lastInfer=lastDraw=0;
- $('home').hidden=true;$('arena').hidden=false;$('outcome').hidden=true;$('clock').textContent='00:30';
+ $('home').hidden=true;$('arena').hidden=false;$('outcome').hidden=true;$('arenaTime').append($('timing'));clock(round.seconds);
  $('mode').textContent='RED LIGHT / GREEN LIGHT';
  $('privacy').textContent='Your camera feed stays on this device. Nothing is recorded.';
- window.scrollTo(0,0);phase='loading';controls();render();
+ window.scrollTo(0,0);phase='loading';$('scene').className='scene';controls();render();
 
- show('LOADING');$('live').textContent='CONNECTING';$('hint').textContent='Preparing camera…';
+ show('LOADING');$('signal').classList.add('loading');$('live').textContent='ARENA';$('hint').textContent='Connecting to the camera…';
  try{
  if(!modelPromise)modelPromise=loadModel().catch(e=>{modelPromise=null;throw e});
  detector=await modelPromise;
  }catch(e){if(id===epoch)fail('Couldn’t load tracking. Check your connection and retry.');return}
  if(id!==epoch)return;
- show('CAMERA');$('hint').textContent='Allow camera access. Step back until your shoulders and hips are visible.';
+ show('CAMERA ACCESS');$('signal').classList.add('loading');$('hint').textContent='Allow camera access. Step back until your shoulders and hips are visible.';
  try{
  const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:600}}});
  if(id!==epoch){incoming.getTracks().forEach(t=>t.stop());return}
@@ -124,7 +150,11 @@ function update(p,pose,now){
  }else if(now-flippedAt<550||!p.red){p.red=pose;p.strikes=0}
  else{
  p.strikes=shifted(p.red,pose)?p.strikes+1:0;
- if(p.strikes>=2)p.out=true;
+ if(p.strikes>=2){
+   p.out=true;
+   
+   $('hint').textContent='Player '+fmt(p.n)+' eliminated';
+ }
  }
 }
 function accept(poses,now){
@@ -188,7 +218,8 @@ function render(now=performance.now()){
  $('roster').innerHTML=players.map(p=>{
  const color=p.out?'#ff4276':colors[(p.n-1)%6];
  const label=lobby?'READY':p.out?'OUT':now-p.seen>420&&phase!=='ended'?'LOST':Math.floor(p.d)+' m';
- return '<div class="player"><div class="line"><b style="color:'+color+'">P '+fmt(p.n)+'</b><span>'+label+'</span></div><div class="track"><div style="background:'+color+';width:'+p.d+'%"></div></div></div>';
+ if(p.out)return '<div class="player eliminated"><div class="line"><b>P '+fmt(p.n)+'</b><span>OUT · '+Math.floor(p.d)+' m</span></div></div>';
+ return '<div class="player"><div class="line"><b style="color:'+color+'">P '+fmt(p.n)+'</b><span>'+label+'</span></div><div class="track"><div style="background:'+color+';width:'+(100*p.d/round.goal)+'%"></div></div></div>';
  }).join('')||(lobby?'':'Waiting for players');
 }
 function start(){
@@ -199,13 +230,16 @@ function start(){
  refreshLobby(now);
  if(before!==players.length)return;
  if(!players.length){controls();return}
- phase='count';render(now);startAt=now+3000;last=now;flipAt=startAt;going=false;
+ phase='count';$('live').textContent='● LIVE  /  '+round.goal+' M';render(now);startAt=now+3000;last=now;flipAt=startAt;going=false;
  $('hint').textContent='March or wave on green. Freeze on red. Stay visible.';
  controls();
 }
 function finish(title,detail){
- closeSession();phase='ended';show(title,title==='FINISH'?'#5de7be':'#ff6690');$('outcome').textContent=detail;$('outcome').hidden=false;
- $('live').textContent='ROUND OVER';$('hint').textContent='Round complete.';controls();render();
+ closeSession();phase='ended';
+ const won=title==='FINISH';
+ $('scene').className='scene result '+(won?'victory':'defeat');
+ show(won?'VICTORY':title==='OUT'?'ELIMINATED':title,won?'#5de7be':'#ff6690');$('outcome').textContent=detail;$('outcome').hidden=false;
+ $('live').textContent='ROUND OVER';$('hint').textContent=round.goal+' m race · '+playerLabel(players.length);controls();render();
 }
 function tick(now){
  if(!['count','play','lobby'].includes(phase))return;
@@ -216,21 +250,21 @@ function tick(now){
  else phase='play';
  }
  if(phase==='play'){
- const remaining=Math.max(0,30-(now-startAt)/1000);
- $('clock').textContent='00:'+String(Math.ceil(remaining)).padStart(2,'0');
- if(!remaining)return finish('TIME UP','No one reached 100 m');
+ const remaining=Math.max(0,round.seconds-(now-startAt)/1000);
+ clock(remaining);
+ if(!remaining)return finish('TIME UP','No one reached '+round.goal+' m');
  if(now>=flipAt){
- going=!going;flippedAt=now;flipAt=now+(going?2500+Math.random()*1300:1350+Math.random()*1000);
+ going=!going;flippedAt=now;flipAt=now+signalDuration(going,remaining);
  show(going?'GO':'FREEZE',going?'#5de7be':'#ff4276',true);
  for(const p of players){p.red=p.anchor=null;p.strikes=p.motion=0}
  }
  for(const p of players){
  if(p.out)continue;
  const moving=now<p.motion&&now-p.seen<420;
- if(going&&moving)p.d=Math.min(100,p.d+Math.max(0,Math.min(100,now-last))*.009);
- if(p.d>=100)return finish('FINISH','Player '+fmt(p.n)+' wins · '+(30-remaining).toFixed(1)+' s');
+ if(going&&moving)p.d=Math.min(round.goal,p.d+Math.max(0,Math.min(100,now-last))*.009);
+ if(p.d>=round.goal)return finish('FINISH','Player '+fmt(p.n)+' wins · '+(round.seconds-remaining).toFixed(1)+' s');
  }
- if(players.every(p=>p.out))return finish('OUT','Movement detected on red');
+ if(players.every(p=>p.out))return finish('OUT',players.length===1?Math.floor(players[0].d)+' m of '+round.goal+' m':'All players out');
  }
  last=now;if(phase!=='lobby'&&now-lastDraw>90){render(now);lastDraw=now}
  frame=requestAnimationFrame(tick);
@@ -258,3 +292,37 @@ function sizeTitle(){
 new ResizeObserver(sizeTitle).observe(title.parentElement);
 document.fonts.ready.then(sizeTitle);
 sizeTitle();
+
+
+// A single, replayable entrance for the three marks and wordmark.
+const brand=$('brand'),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let logoAnimations=[];
+function stopLogo(){
+ logoAnimations.forEach(animation=>animation.cancel());
+ logoAnimations=[];
+ brand.classList.remove('sweep');
+}
+function playLogo(){
+ if(reduceMotion.matches||!brand.animate||logoAnimations.some(a=>a.playState==='running'))return;
+ stopLogo();
+ const marks=brand.querySelectorAll('svg > *');
+ marks.forEach((mark,i)=>{
+   const length=mark.getTotalLength();
+   const origin=['translateX(-12px) rotate(-90deg)','translateY(-9px) rotate(-120deg)','translateX(11px) rotate(90deg)'][i];
+   logoAnimations.push(mark.animate([
+     {opacity:0,transform:origin+' scale(.55)',strokeDasharray:String(length),strokeDashoffset:length},
+     {opacity:1,transform:'scale(1.12)',strokeDasharray:String(length),strokeDashoffset:0,offset:.74},
+     {opacity:1,transform:'scale(1)',strokeDasharray:String(length),strokeDashoffset:0}
+   ],{duration:380,delay:i*65,easing:'cubic-bezier(.16,.72,.24,1)',fill:'backwards'}));
+ });
+ logoAnimations.push(brand.querySelector('span').animate([
+   {clipPath:'inset(0 100% 0 0)',transform:'translateX(-8px)'},
+   {clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}
+ ],{duration:350,delay:190,fill:'backwards',easing:'cubic-bezier(.2,.85,.25,1)'}));
+ void brand.offsetWidth;
+ brand.classList.add('sweep');
+}
+brand.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')playLogo()});
+brand.addEventListener('click',playLogo);
+reduceMotion.addEventListener('change',stopLogo);
+playLogo();

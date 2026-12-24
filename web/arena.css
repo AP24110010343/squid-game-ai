@@ -30,7 +30,7 @@ footer a{font:13px Arial;letter-spacing:0}
 dialog{padding:32px;width:min(92vw,500px);color:#eefbef;background:#0c2623;border:1px solid #5f9086;border-radius:12px}dialog::backdrop{background:#020909cf}dialog button{float:right;font-size:26px!important}dialog b{color:var(--green)}
 .top{padding:26px 0}.board{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(288px,1fr);gap:16px}
 .monitor,aside{overflow:hidden;border:1px solid var(--line);background:#0c2422;border-radius:12px}
-.scene{position:relative;aspect-ratio:16/10;background:linear-gradient(#05181766,#05181799),url(arena.svg) center 40%/cover}
+.scene{position:relative;aspect-ratio:16/10;background:linear-gradient(0deg,#020d12db,transparent 40%),url(sprint.webp) center center/cover}
 video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#020b0b}
 video{transform:scaleX(-1)}canvas{background:none}
 .hud,#hint{padding:14px 18px;min-height:54px}#hint{color:#d3e1de;font-size:15px}
@@ -55,3 +55,40 @@ h2{margin:12px 0;font-size:28px;letter-spacing:-1px}aside h2{font-size:22px;marg
 #listTitle{font-size:clamp(17px,1.4vw,21px);letter-spacing:-.5px}
 #count{white-space:nowrap;letter-spacing:.4px}
 @media(max-width:900px){#buttons{order:0}#roster{order:1}}
+
+#timing{max-width:360px}
+#homeTime{margin-top:24px}
+#timing .line{font-weight:500;font-size:14px;margin-bottom:10px}
+#distance{color:var(--green);font:600 14px var(--mono)}
+#durations{display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;background:#031313db;border:1px solid #ffffff32;padding:4px;gap:3px}
+#durations button{font:600 15px var(--mono);padding:11px 0;border-radius:5px;transition:background .2s}
+#durations button:hover{background:#ffffff17}
+#durations [aria-pressed=true],#durations [aria-pressed=true]:hover{background:#5de7be;color:#06201b}
+#timeline{height:3px;background:var(--green);transform-origin:left}
+#clock{font-variant-numeric:tabular-nums}
+#clock.urgent{color:#ff6087}
+#signal.loading{top:auto;bottom:6%;left:5%;transform:none;background:none;font:bold 13px var(--mono);letter-spacing:1.5px;padding:0;display:flex;align-items:center;gap:12px;text-shadow:0 2px 6px #000}
+#signal.loading:before{content:'';width:16px;height:16px;border:2px solid #ffffff50;border-top-color:var(--green);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#signal.loading:before{animation:none}}
+#homeTime:empty,#arenaTime:empty,#arenaTime:has([hidden]){display:none}
+@media(max-width:900px){#buttons{order:0}#arenaTime{order:0}#roster{order:1}}
+@media(max-width:680px){#timing{max-width:none}#homeTime{margin-top:16px}.actions{margin-top:14px}.hero>.wrap{padding-top:clamp(62vw,calc(100svh - 510px),75vw)}}
+
+.scene.result{background-size:cover;background-position:center}
+.scene.victory{background-image:linear-gradient(0deg,#001715eb,transparent 70%),url(win.webp)}
+.scene.defeat{background-image:linear-gradient(0deg,#170613ee,transparent 70%),url(out.webp)}
+.result #signal,.result #outcome{left:5%;top:auto;transform:none;background:none;padding:0;text-shadow:0 2px 12px #0008}
+.result #signal{bottom:16%;font:800 clamp(36px,6vw,86px)/1 'Barlow Condensed',sans-serif}
+.result #outcome{bottom:6%;font-size:clamp(14px,1.45vw,21px);font-weight:600}
+.player.eliminated{color:#ff95ac;border:1px solid #a53e5b;border-radius:6px;padding:16px 10px;margin:5px 0;background:linear-gradient(90deg,#190a11f2,#220814a8),url(out.webp) 65% 38%/cover}
+.player.eliminated span{color:#fff}
+@media(max-width:680px){.result #signal{bottom:19%}.player.eliminated{padding:13px 5px}}
+.brand{white-space:nowrap;text-align:left}
+.brand svg{overflow:visible}
+.brand svg>*{transform-box:fill-box;transform-origin:center}
+.brand span{position:relative;display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+.brand.sweep span{background:linear-gradient(105deg,#fff 36%,#61f8ce 46%,#fff 49%,#ff4780 55%,#fff 65%) 120% center/320% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none;animation:glint .52s ease-out .27s both}
+@keyframes glint{from{background-position:120% 50%}to{background-position:-20% 50%}}
+}

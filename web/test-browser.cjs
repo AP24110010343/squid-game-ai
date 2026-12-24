@@ -8,7 +8,50 @@ p.on('requestfailed',r=>console.log(r.url().split('?')[0],r.failure()));
 p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
 p.on('response',r=>{if(r.status()>=400)console.log('RESULT',r.status(),r.url().split('?')[0])});
 await p.goto('http://localhost:8000');
-if(await p.locator('#home button').count()!==1)throw Error('Unexpected lobby controls');
+if(await p.locator('#home .actions button').count()!==1)throw Error('Unexpected lobby controls');
+await p.evaluate(async()=>{
+ for(const name of ['sprint','out','win']){const img=new Image();img.src=name+'.webp';await img.decode();
+ if(img.naturalWidth<800)throw Error('Artwork missing');}
+ for(const seconds of [30,60,90,120]){
+   phase='home';document.querySelector('[data-time="'+seconds+'"]').click();
+   const goal=seconds*100/30;
+   if(round.seconds!==seconds||round.goal!==goal||$('distance').textContent!==goal+' m')throw Error('Preset mismatch');
+   const t=performance.now();players=[newPlayer(1,t)];
+   phase='lobby';start();
+   if(! $('timing').hidden||startAt-t<2999)throw Error('Timer not locked');
+   setTime(seconds===30?60:30);
+   tick(startAt);cancelAnimationFrame(frame);
+   const digits=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+   if($('clock').textContent!==digits||!going)throw Error('Clock '+seconds);
+   players[0].d=goal/2;render();
+   if(document.querySelector('.track div').style.width!=='50%')throw Error('Progress scale');
+   tick(startAt+seconds*1000);
+   if($('clock').textContent!=='00:00'||$('signal').textContent!=='TIME UP')throw Error('Timeout '+seconds);
+   exit();
+ }
+ setTime(30);
+ for(const end of ['victory','defeat']){
+   phase='lobby';players=[newPlayer(1,performance.now())];start();
+   tick(startAt);cancelAnimationFrame(frame);
+   if(end==='victory'){players[0].d=99.99;players[0].motion=startAt+120}
+   else players[0].out=true;
+   tick(startAt+50);
+   if(phase!=='ended'||!$('scene').classList.contains(end))throw Error('End screen '+end);
+   exit();
+ }
+
+});
+console.log('Round clocks, countdown, finish distances and artwork passed');
+await p.emulateMedia({reducedMotion:'reduce'});
+await p.click('#brand');
+await p.waitForFunction(()=>!document.getElementById('brand').getAnimations({subtree:true}).length);
+await p.emulateMedia({reducedMotion:'no-preference'});
+await p.evaluate(()=>{
+ const logo=document.getElementById('brand');
+ logo.click();
+ if(logo.getAnimations({subtree:true}).length<4)throw Error('Logo motion missing');
+});
+console.log('Logo replay and reduced motion passed');
 await p.click('#rules');
 await p.click('#guide button');
 await p.evaluate(()=>{
@@ -48,6 +91,8 @@ try{
  await p.waitForFunction(()=>document.querySelectorAll('.player').length>=2||document.querySelector('#live').textContent==='Offline',null,{timeout:60000});
  if(await p.locator('.player').count()<2)throw Error('Camera test failed');
  console.log('Players detected',await p.locator('#count').innerText());
+ await p.click('#arenaTime [data-time="90"]');
+ if(await p.locator('#clock').textContent()!=='01:30')throw Error('Duration selection in lobby');
  await p.click('#begin');
  await p.waitForFunction(()=>document.querySelector('#signal').textContent==='GO');
  await p.click('#exit');
