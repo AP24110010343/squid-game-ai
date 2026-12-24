@@ -1,58 +1,58 @@
 # Squid Game AI
 
-## About the Project
+**Red Light, Green Light with a webcam.** Move on green and freeze on red. OpenCV tracks movement across frames, while YOLOv8 or MediaPipe detects players. The live overlay shows who is still in the round.
 
-**AI Powered Red Light, Green Light** is a real time computer vision game inspired by the classic challenge from *Squid Game*. The system uses **YOLO**, **OpenCV**, and **MediaPipe** to detect players, track body movements, and automatically enforce the game rules without requiring wearable sensors or manual intervention.
+![Gameplay preview](https://github.com/user-attachments/assets/dc582fef-0c9f-4a8e-85a8-c53cd46c993a)
 
-During the **Green Light** phase, players are free to move. When the game switches to **Red Light**, the system continuously analyzes player poses and movements. Any player detected moving beyond the configured threshold is immediately **eliminated**. The game continues until a winner is determined or ends in a draw if no eligible players remain.
+## Play a round
 
+Use Python 3.11 and a webcam. Download the [latest release](https://github.com/AP24110010343/squid-game-ai/releases/latest), extract the source ZIP, then open Terminal in the folder containing `squid_game.py`. On macOS or Linux, run
 
+~~~sh
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python squid_game.py
+~~~
 
- 
-<img width="1046" height="590" alt="Screenshot 2026-06-24 at 1 12 28 AM" src="https://github.com/user-attachments/assets/b5d94844-ca86-4d27-a22e-5ea901676737" 
+Allow camera access. Stand in good light with each player fully visible. Start with Training to check tracking before playing a competitive round.
 
-  <img width="1046" height="590" alt="Screenshot 2026-06-24 at 1 12 13 AM" src="https://github.com/user-attachments/assets/dc582fef-0c9f-4a8e-85a8-c53cd46c993a" />
+| Key | Action |
+| --- | --- |
+| 1 / 2 / 3 | Select Classic, Hardcore or Training before starting |
+| Space | Start a round or play again |
+| C | Toggle colorblind mode |
+| F | Toggle frame skipping on slower hardware |
+| Q | Quit |
 
-<img width="1046" height="590" alt="Screenshot 2026-06-24 at 1 11 46 AM" src="https://github.com/user-attachments/assets/74ce7bc0-592d-4c73-b6bc-a44d21648d41" />
+## Sound and detection
 
-<img width="1072" height="680" alt="image" src="https://github.com/user-attachments/assets/a679dfbe-b3bd-4504-bd0b-1242ffd5bd7e" />
+Keep the **sounds/** folder and **yolov8n.pt** beside the game script. Run from the repository root so relative paths resolve. If audio is silent, check that the WAV files are present and that `python -c "import simpleaudio"` succeeds. On macOS, building simpleaudio may require the Xcode command line tools.
 
+~~~sh
+python squid_game.py --mode training --detector mp
+python squid_game.py --no-sound --colorblind
+~~~
 
-<img width="1046" height="590" alt="Screenshot 2026-06-24 at 12 53 42 AM" src="https://github.com/user-attachments/assets/d6136e22-0fb8-40eb-9b52-74f9f74e0ac4" />
+## More screenshots
 
+<details>
+<summary>View four more game screens</summary>
 
-### Features
+![Game screen 1](https://github.com/user-attachments/assets/b5d94844-ca86-4d27-a22e-5ea901676737)
 
-* Real-time player detection using **YOLO**
-* Human pose estimation with **MediaPipe**
-* Motion analysis powered by **OpenCV**
-* Automatic elimination of players who move during Red Light
-* Real-time tracking of active and eliminated players
-* Automatic detection of **wins**, **draws**, and game completion
-* Live visual overlays displaying player status and game information
-* Configurable movement thresholds for accurate gameplay
-* Supports multiple players simultaneously
-* Fully automated gameplay with no manual scoring required
+![Game screen 2](https://github.com/user-attachments/assets/74ce7bc0-592d-4c73-b6bc-a44d21648d41)
 
+![Game screen 3](https://github.com/user-attachments/assets/a679dfbe-b3bd-4504-bd0b-1242ffd5bd7e)
 
+![Game screen 4](https://github.com/user-attachments/assets/d6136e22-0fb8-40eb-9b52-74f9f74e0ac4)
 
-## Tech Stack
+</details>
 
-- Python
-- OpenCV
-- YOLOv8
-- MediaPipe
-- NumPy
+## Feedback
 
-## Installation
+If a player gets counted twice or eliminated while still, [open an issue](https://github.com/AP24110010343/squid-game-ai/issues) with the mode, detector, player count and lighting conditions. Please avoid sharing identifiable footage without permission.
 
-```bash
-pip install -r requirements.txt
-python3 squid_game_pointer.py
-```![Uploading Screenshot 2026-06-24 at 1.12.28 AM.png…]()
+## Development statement
 
-
-
-## Development Statement
-
-This is a self-developed project and is not a fork or direct copy of another repository. Any third-party libraries or open-source components used are properly credited in accordance with their respective licenses.
+This is a self-developed project and is not a fork or direct copy of another repository. Third-party libraries, model weights and media remain subject to their respective licenses. This independent fan project is unaffiliated with the show.
