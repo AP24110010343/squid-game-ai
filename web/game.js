@@ -302,7 +302,7 @@ function tick(now){
    }
  }
  if(players.every(p=>p.out))return finish('OUT',players.length===1?Math.floor(players[0].d)+' m of '+round.goal+' m':'All players out');
- const remaining=Math.max(0,round.seconds-(now-startAt)/1000);
+ const remaining=Math.max(0,(startAt+round.seconds*1000-now)/1000);
  clock(remaining);
  if(!remaining)return finish('TIME UP','No one reached '+round.goal+' m');
  if(now>=flipAt){
