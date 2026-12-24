@@ -1,12 +1,12 @@
 # Squid Game AI
 
-**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/ee13ee1bb910f6735767ca9f61b97f8e64827b7c/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
+**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/4378e58e7ed3c7468f496c31f3c41e5db8a438d3/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
 
 ## Browser edition
 
 Select **Enter arena** and allow camera access. Stand apart and check the detected count. Select **Continue with 2 players** if two people are playing, or wait for the count to update. The countdown locks in the players for that round. A webcam is required.
 
-Race to 100 m in 30 seconds. March or swing your arms on green and freeze on red. The [web game](web/) compares each player's body landmarks across frames. A short grace period and two successive movement readings help filter small tracking errors. Missing players stop scoring, and the clock keeps running.
+Choose a 30, 60, 90 or 120 second round. The finish line moves from 100 to 400 m in 100 m steps. Signals change faster toward the end of each round. March or swing your arms on green and freeze on red. The [web game](web/) compares each player's body landmarks across frames. A short grace period and two successive movement readings help filter small tracking errors. Missing players stop scoring, and the clock keeps running.
 
 The browser edition is silent. It runs pose inference locally for up to six players. Low light, overlapping bodies and slow devices can affect detection or swap IDs. Camera frames are neither uploaded nor recorded by the game. Leave the arena to stop the camera.
 
