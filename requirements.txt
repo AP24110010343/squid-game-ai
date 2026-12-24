@@ -1,6 +1,9 @@
-opencv-python>=4.8.0
-numpy>=1.24.0
-mediapipe>=0.10.0
-ultralytics>=8.0.0
-pygame>=2.5.0
-simpleaudio>=1.0.4
+numpy==1.26.4
+opencv-python==4.9.0.80
+opencv-contrib-python==4.9.0.80
+mediapipe==0.10.14
+ml-dtypes==0.5.1
+jax==0.4.38
+jaxlib==0.4.38
+ultralytics==8.4.164
+simpleaudio==1.0.4

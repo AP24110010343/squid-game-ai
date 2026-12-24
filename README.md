@@ -6,7 +6,11 @@
 
 ## Play a round
 
-Use Python 3.11 and a webcam. Download the [latest release](https://github.com/AP24110010343/squid-game-ai/releases/latest), extract the source ZIP, then open Terminal in the folder containing `squid_game.py`. On macOS or Linux, run
+Use Python 3.11 and a webcam. Download the [game ZIP](https://github.com/AP24110010343/squid-game-ai/archive/refs/heads/main.zip), extract the source ZIP, then open Terminal in the folder containing `squid_game.py`. **On macOS**, open `Setup.command` once, then `Launch.command` to play. The first setup downloads dependencies. If the ZIP lost executable permissions, use `zsh Setup.command` and `zsh Launch.command` in Terminal.
+
+**Check the download** with `python3.11 check_assets.py`. This reads all seven WAV cues and checks for the model file without opening your camera or playing audio.
+
+For manual setup on macOS or Linux, run
 
 ~~~sh
 python3.11 -m venv .venv

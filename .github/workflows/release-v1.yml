@@ -1,0 +1,19 @@
+name: Publish game v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'AP24110010343/squid-game-ai' && github.event.head_commit.message == 'Package v1.0.0 with macOS launchers and sound checks'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish this revision as v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Squid Game AI v1.0.0 · Webcam play with sound" \
+            --notes "Download Source code (zip), extract it and keep sounds/ next to squid_game.py. The archive includes seven WAV cues and YOLOv8n weights. On macOS, install Python 3.11, open Setup.command once and then Launch.command. First setup requires internet. Use python3.11 check_assets.py to check your download without opening the camera. See the README for keyboard controls, training mode and silent play."
