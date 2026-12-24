@@ -50,3 +50,8 @@ h2{margin:12px 0;font-size:28px;letter-spacing:-1px}aside h2{font-size:22px;marg
 @media(max-width:680px){.intro{padding-bottom:32px}.intro .kicker{font-size:10px;letter-spacing:1px}.intro p{width:100%}.actions{margin-top:22px}.hero>.wrap{padding-top:clamp(67vw,calc(100svh - 395px),81vw)}}
 
 @media(max-width:360px){nav{gap:10px}.brand{font-size:10px;gap:6px}.brand svg{width:46px}}
+
+#begin{padding:10px 12px;font-size:15px}
+#listTitle{font-size:clamp(17px,1.4vw,21px);letter-spacing:-.5px}
+#count{white-space:nowrap;letter-spacing:.4px}
+@media(max-width:900px){#buttons{order:0}#roster{order:1}}

@@ -10,6 +10,28 @@ await p.goto('http://localhost:8000');
 if(await p.locator('#home button').count()!==1)throw Error('Unexpected lobby controls');
 await p.click('#rules');
 await p.click('#guide button');
+await p.evaluate(()=>{
+ phase='lobby';
+ const now=performance.now();
+ const pose=id=>({id,keypoints:Array.from({length:17},(_,i)=>({x:100*id+i%2*15,y:i*10,score:.95}))});
+ for(const n of [0,1,2,3,6]){
+   accept(Array.from({length:n},(_,i)=>pose(i+1)),now);
+   const word=n===1?' player':' players';
+   if($('listTitle').textContent!==n+word+' detected'||$('begin').disabled!==(n===0))throw Error('Count mismatch '+n);
+   if(n&&$('begin').textContent!=='Continue with '+n+word)throw Error('Label mismatch '+n);
+ }
+ refreshLobby(now+600);
+ if(!$('begin').disabled||players.length)throw Error('Departed players still counted');
+ for(const n of [1,2,3]){
+   phase='lobby';players=[];
+   accept(Array.from({length:n},(_,i)=>pose(i+1)),performance.now());
+   $('begin').click();
+   accept([pose(1),pose(2),pose(3),pose(4)],performance.now());
+   if(phase!=='count'||players.length!==n)throw Error('Roster changed '+n);
+ }
+ exit();
+});
+console.log("Count, button, departure and roster lock passed");
 await p.evaluate(async()=>{
  const pic = new Image();
  pic.src='/people.jpg';

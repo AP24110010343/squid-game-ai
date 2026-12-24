@@ -37,10 +37,21 @@ function closeSession(){
 function exit(){
  closeSession();phase='home';$('arena').hidden=true;$('home').hidden=false;window.scrollTo(0,0);
 }
+const playerLabel=n=>n+(n===1?' player':' players');
+function refreshLobby(now){
+ if(phase!=='lobby')return;
+ const current=players.filter(p=>now-p.seen<550);
+ if(current.length!==players.length){
+   players=current;
+   draw(now);
+   render(now);
+ }
+}
 function controls(){
  const lobby=phase==='lobby',ended=phase==='ended',failed=phase==='error';
  $('begin').hidden=!(lobby||ended||failed);
- $('begin').textContent=ended?'Play again':failed?'Retry':'Start round';
+ const text=ended?'Play again':failed?'Retry':players.length?'Continue with '+playerLabel(players.length):'Waiting for players';
+ if($('begin').textContent!==text)$('begin').textContent=text;
  $('begin').disabled=lobby&&!players.length;
  $('reset').hidden=!['count','play'].includes(phase);
 }
@@ -69,7 +80,7 @@ async function openArena(){
  canvas.width=cam.videoWidth;canvas.height=cam.videoHeight;
  stream.getVideoTracks()[0].onended=()=>{if(id===epoch)fail('Camera disconnected. Reconnect and retry.')};
  }catch(e){if(id===epoch)fail('Allow camera access in your browser, then retry.');return}
- phase='lobby';show('');$('live').textContent='● LIVE';$('hint').textContent='Scanning for players…';controls();frame=requestAnimationFrame(tick);
+ phase='lobby';render();show('');$('live').textContent='● LIVE';$('hint').textContent='Scanning for players…';controls();frame=requestAnimationFrame(tick);
 }
 function newPlayer(id,now){
  return {id,n:nextNumber++,seen:now,d:0,out:false,anchor:null,red:null,motion:0,strikes:0};
@@ -108,7 +119,7 @@ function update(p,pose,now){
 }
 function accept(poses,now){
  const boxes=poses.map(describe).filter(Boolean).slice(0,6),used=new Set();
- if(phase==='lobby')players=players.filter(p=>now-p.seen<760);
+ if(phase==='lobby')players=players.filter(p=>now-p.seen<550);
  for(const box of boxes){
  let p=players.find(q=>!used.has(q)&&q.id===box.id&&box.id!=null);
  if(!p){
@@ -122,10 +133,7 @@ function accept(poses,now){
  if(!p&&phase==='lobby'&&players.length<6){p=newPlayer(box.id,now);players.push(p)}
  if(p){used.add(p);update(p,box,now)}
  }
- if(phase==='lobby'){
- $('hint').textContent=players.length?'Start when everyone has a number.':'Step back until your shoulders and hips are in frame.';
- controls();$('begin').disabled=!used.size;
- }
+ if(phase==='lobby')render(now);
  draw(now);
 }
 async function infer(id){
@@ -142,7 +150,7 @@ async function infer(id){
 function draw(now){
  const w=canvas.width,h=canvas.height,s=Math.max(1,w/750);ctx.clearRect(0,0,w,h);
  for(const p of players){
- if(now-p.seen>350||!p.pose)continue;
+ if(now-p.seen>(phase==='lobby'?550:350)||!p.pose)continue;
  const b=p.pose,k=b.k,c=p.out?'#ff4276':colors[(p.n-1)%6];
  const x=Math.max(1,w-b.right-15*s),y=Math.max(24*s,b.top-25*s),width=Math.min(w-x,b.right-b.left+30*s);
  ctx.lineWidth=2*s;ctx.strokeStyle=c;ctx.fillStyle=c;
@@ -158,20 +166,30 @@ function draw(now){
  }
 }
 function render(now=performance.now()){
- $('count').textContent=players.length+' / '+6;
+ const lobby=phase==='lobby';
+ const title=lobby?playerLabel(players.length)+' detected':'Players';
+ if($('listTitle').textContent!==title)$('listTitle').textContent=title;
+ $('count').textContent=players.length+' / 6';
+ if(lobby){
+   const hint=players.length?'Check that everyone has a number.':'Step back until your shoulders and hips are in frame.';
+   if($('hint').textContent!==hint)$('hint').textContent=hint;
+   controls();
+ }
  $('roster').innerHTML=players.map(p=>{
  const color=p.out?'#ff4276':colors[(p.n-1)%6];
- const label=p.out?'OUT':now-p.seen>420&&phase!=='ended'?'LOST':Math.floor(p.d)+' m';
+ const label=lobby?'READY':p.out?'OUT':now-p.seen>420&&phase!=='ended'?'LOST':Math.floor(p.d)+' m';
  return '<div class="player"><div class="line"><b style="color:'+color+'">P '+fmt(p.n)+'</b><span>'+label+'</span></div><div class="track"><div style="background:'+color+';width:'+p.d+'%"></div></div></div>';
- }).join('')||'Waiting for players';
+ }).join('')||(lobby?'':'Waiting for players');
 }
 function start(){
  if(['ended','error'].includes(phase))return openArena();
  if(phase!=='lobby')return;
  const now=performance.now();
- players=players.filter(p=>now-p.seen<420);
+ const before=players.length;
+ refreshLobby(now);
+ if(before!==players.length)return;
  if(!players.length){controls();return}
- phase='count';startAt=now+3000;last=now;flipAt=startAt;going=false;
+ phase='count';render(now);startAt=now+3000;last=now;flipAt=startAt;going=false;
  $('hint').textContent='March or wave on green. Freeze on red. Stay visible.';
  controls();
 }
@@ -181,6 +199,7 @@ function finish(title,detail){
 }
 function tick(now){
  if(!['count','play','lobby'].includes(phase))return;
+ refreshLobby(now);
  if(!modelBusy&&cam.readyState>=2&&now-lastInfer>=30)infer(epoch);
  if(phase==='count'){
  if(now<startAt)show(String(Math.ceil((startAt-now)/1000)));
@@ -203,7 +222,7 @@ function tick(now){
  }
  if(players.every(p=>p.out))return finish('OUT','Movement detected on red');
  }
- last=now;if(now-lastDraw>90){render(now);lastDraw=now}
+ last=now;if(phase!=='lobby'&&now-lastDraw>90){render(now);lastDraw=now}
  frame=requestAnimationFrame(tick);
 }
 $('rules').onclick=()=>$('guide').showModal();
