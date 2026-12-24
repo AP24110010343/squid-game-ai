@@ -1,10 +1,10 @@
 # Squid Game AI
 
-**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/6b5127070a8ce6b44456d023d9d26bc9dae2658a/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
+**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/ee13ee1bb910f6735767ca9f61b97f8e64827b7c/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
 
 ## Browser edition
 
-Select **Enter arena** and allow camera access. Stand apart until each player has a number, then select **Start round**. A webcam is required.
+Select **Enter arena** and allow camera access. Stand apart and check the detected count. Select **Continue with 2 players** if two people are playing, or wait for the count to update. The countdown locks in the players for that round. A webcam is required.
 
 Race to 100 m in 30 seconds. March or swing your arms on green and freeze on red. The [web game](web/) compares each player's body landmarks across frames. A short grace period and two successive movement readings help filter small tracking errors. Missing players stop scoring, and the clock keeps running.
 
