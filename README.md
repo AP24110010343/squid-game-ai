@@ -1,6 +1,6 @@
 # Squid Game AI
 
-**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/4378e58e7ed3c7468f496c31f3c41e5db8a438d3/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
+**[Play Motion Arena in your browser](https://rawcdn.githack.com/AP24110010343/squid-game-ai/dc755e33155f8553f581fcb65ae5761fa1e98a81/web/index.html)** · [Download the multiplayer desktop game](https://github.com/AP24110010343/squid-game-ai/releases/tag/v1.0.0)
 
 ## Browser edition
 
